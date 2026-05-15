@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling>=1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "grpc-bidi-python-demo"
+version = "0.1.0"
+description = "Simple educational Python gRPC bidirectional streaming demo"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+  "grpcio>=1.71.0",
+  "protobuf>=5.29.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "grpcio-tools>=1.71.0",
+]
+
+[project.scripts]
+grpc-bidi-server = "grpc_bidi_python_demo.server:main"
+grpc-bidi-client = "grpc_bidi_python_demo.client:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/grpc_bidi_python_demo"]
+
+[tool.uv]
+default-groups = []
