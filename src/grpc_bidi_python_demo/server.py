@@ -11,6 +11,15 @@ from grpc_bidi_python_demo.generated import chat_pb2, chat_pb2_grpc
 
 
 class ChatService(chat_pb2_grpc.ChatServiceServicer):
+    def SayHello(
+        self,
+        request: chat_pb2.HelloRequest,
+        context: grpc.ServicerContext,
+    ) -> chat_pb2.HelloReply:
+        name = request.name or "friend"
+        print(f"server unary request for {name}", flush=True)
+        return chat_pb2.HelloReply(message=f"Hello, {name}! from the sync gRPC server")
+
     def ChatStream(
         self,
         request_iterator: Iterable[chat_pb2.ChatMessage],
@@ -34,12 +43,12 @@ def serve(host: str = "127.0.0.1", port: int = 50051) -> None:
     address = f"{host}:{port}"
     server.add_insecure_port(address)
     server.start()
-    print(f"gRPC bidirectional streaming server listening on {address}", flush=True)
+    print(f"sync gRPC chat server listening on {address}", flush=True)
     try:
         while True:
             time.sleep(86400)
     except KeyboardInterrupt:
-        print("shutting down server", flush=True)
+        print("shutting down sync server", flush=True)
         server.stop(grace=1)
 
 

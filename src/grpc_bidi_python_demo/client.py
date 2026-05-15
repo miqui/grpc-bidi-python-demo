@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import argparse
 import time
-from typing import Iterable, Sequence
+from typing import Iterable, Optional, Sequence
 
 import grpc
 
@@ -22,9 +22,13 @@ def run(
     sender: str = "client",
     messages: Sequence[str] = ("hello", "from", "grpc"),
     delay: float = 0.2,
+    hello_name: Optional[str] = None,
 ) -> None:
     with grpc.insecure_channel(target) as channel:
         stub = chat_pb2_grpc.ChatServiceStub(channel)
+        if hello_name:
+            unary_response = stub.SayHello(chat_pb2.HelloRequest(name=hello_name))
+            print(f"client unary response: {unary_response.message}")
         responses = stub.ChatStream(make_messages(sender=sender, texts=messages, delay=delay))
         for response in responses:
             print(
@@ -32,10 +36,12 @@ def run(
             )
 
 
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", default="127.0.0.1:50051")
     parser.add_argument("--sender", default="client")
+    parser.add_argument("--hello", help="run the unary SayHello RPC before the stream")
     parser.add_argument(
         "messages",
         nargs="*",
@@ -44,7 +50,13 @@ def main() -> None:
     )
     parser.add_argument("--delay", type=float, default=0.2)
     args = parser.parse_args()
-    run(target=args.target, sender=args.sender, messages=args.messages, delay=args.delay)
+    run(
+        target=args.target,
+        sender=args.sender,
+        messages=args.messages,
+        delay=args.delay,
+        hello_name=args.hello,
+    )
 
 
 if __name__ == "__main__":

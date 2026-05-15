@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "grpc-bidi-python-demo"
 version = "0.1.0"
-description = "Simple educational Python gRPC bidirectional streaming demo"
+description = "Simple educational Python gRPC unary, bidi, aio, and chat-room demo"
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = [
@@ -21,6 +21,10 @@ dev = [
 [project.scripts]
 grpc-bidi-server = "grpc_bidi_python_demo.server:main"
 grpc-bidi-client = "grpc_bidi_python_demo.client:main"
+grpc-aio-server = "grpc_bidi_python_demo.async_server:main"
+grpc-aio-client = "grpc_bidi_python_demo.async_client:main"
+grpc-chat-room-server = "grpc_bidi_python_demo.chat_room_server:main"
+grpc-chat-room-client = "grpc_bidi_python_demo.chat_room_client:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/grpc_bidi_python_demo"]

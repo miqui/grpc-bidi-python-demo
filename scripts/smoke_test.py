@@ -4,12 +4,12 @@ import os
 import signal
 import subprocess
 import sys
-import time
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 ENV = os.environ.copy()
 ENV["PYTHONPATH"] = str(PROJECT_ROOT / "src")
+
 
 
 def main() -> int:
@@ -24,7 +24,7 @@ def main() -> int:
     try:
         start_line = server.stdout.readline().strip()
         print(start_line)
-        if "listening on 127.0.0.1:50061" not in start_line:
+        if "sync gRPC chat server listening on 127.0.0.1:50061" not in start_line:
             raise RuntimeError("server did not start correctly")
 
         client = subprocess.run(
