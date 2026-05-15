@@ -1,21 +1,27 @@
 # grpc-bidi-python-demo
 
-A tiny educational Python project that demonstrates **gRPC bidirectional streaming**.
+A tiny educational Python project that demonstrates a few local gRPC patterns in one repo:
 
-The demo has one RPC:
-
-- `ChatStream(stream ChatMessage) returns (stream ChatMessage)`
-
-The client sends a stream of messages, and the server immediately streams back one acknowledgement per message.
+- a sync service with both **unary** and **bidirectional streaming** RPCs
+- a separate **grpc.aio** asyncio variant
+- a simple **multi-client chat-room** example using bidirectional streams
 
 ## Project layout
 
 ```text
 grpc-bidi-python-demo/
 ├── proto/grpc_bidi_python_demo/generated/chat.proto
-├── scripts/smoke_test.py
+├── scripts/
+│   ├── aio_smoke_test.py
+│   ├── chat_room_smoke_test.py
+│   ├── smoke_test.py
+│   └── unary_bidi_smoke_test.py
 ├── src/grpc_bidi_python_demo/
 │   ├── __init__.py
+│   ├── async_client.py
+│   ├── async_server.py
+│   ├── chat_room_client.py
+│   ├── chat_room_server.py
 │   ├── client.py
 │   ├── generated/
 │   │   ├── __init__.py
@@ -56,9 +62,9 @@ python -m grpc_tools.protoc \
   proto/grpc_bidi_python_demo/generated/chat.proto
 ```
 
-## Run the server
+## 1) Original sync bidirectional stream
 
-In one terminal:
+Start the sync server:
 
 ```bash
 cd /Users/miqui/development/grpc-bidi-python-demo
@@ -66,15 +72,7 @@ cd /Users/miqui/development/grpc-bidi-python-demo
 python -m grpc_bidi_python_demo.server
 ```
 
-Expected startup message:
-
-```text
-gRPC bidirectional streaming server listening on 127.0.0.1:50051
-```
-
-## Run the client
-
-In another terminal:
+Then run the sync client:
 
 ```bash
 cd /Users/miqui/development/grpc-bidi-python-demo
@@ -93,9 +91,7 @@ client received #2 from server: ack for 'streaming'
 client received #3 from server: ack for 'world'
 ```
 
-## Smoke test
-
-This script starts the server, runs the client against it, checks for expected output, and shuts the server down:
+Smoke test:
 
 ```bash
 cd /Users/miqui/development/grpc-bidi-python-demo
@@ -103,8 +99,119 @@ cd /Users/miqui/development/grpc-bidi-python-demo
 PYTHONPATH=src python scripts/smoke_test.py
 ```
 
+## 2) Unary + bidi in the same service
+
+The same `ChatService` now exposes both:
+
+- `SayHello(HelloRequest) returns (HelloReply)`
+- `ChatStream(stream ChatMessage) returns (stream ChatMessage)`
+
+Run the same sync server as above, then call unary + streaming from one client command:
+
+```bash
+cd /Users/miqui/development/grpc-bidi-python-demo
+. .venv/bin/activate
+python -m grpc_bidi_python_demo.client --hello "Unary Demo" red blue
+```
+
+Example output:
+
+```text
+client unary response: Hello, Unary Demo! from the sync gRPC server
+client sending #1: red
+client sending #2: blue
+client received #1 from server: ack for 'red'
+client received #2 from server: ack for 'blue'
+```
+
+Smoke test:
+
+```bash
+cd /Users/miqui/development/grpc-bidi-python-demo
+. .venv/bin/activate
+PYTHONPATH=src python scripts/unary_bidi_smoke_test.py
+```
+
+## 3) grpc.aio asyncio variant
+
+Start the async server:
+
+```bash
+cd /Users/miqui/development/grpc-bidi-python-demo
+. .venv/bin/activate
+python -m grpc_bidi_python_demo.async_server
+```
+
+Run the async client:
+
+```bash
+cd /Users/miqui/development/grpc-bidi-python-demo
+. .venv/bin/activate
+python -m grpc_bidi_python_demo.async_client --hello "Async Demo" alpha beta
+```
+
+Example output:
+
+```text
+async client unary response: Hello, Async Demo! from the grpc.aio server
+async client sending #1: alpha
+async client sending #2: beta
+async client received #1 from async-server: async ack for 'alpha'
+async client received #2 from async-server: async ack for 'beta'
+```
+
+Smoke test:
+
+```bash
+cd /Users/miqui/development/grpc-bidi-python-demo
+. .venv/bin/activate
+PYTHONPATH=src python scripts/aio_smoke_test.py
+```
+
+## 4) Simple multi-client chat room
+
+Start the chat-room server:
+
+```bash
+cd /Users/miqui/development/grpc-bidi-python-demo
+. .venv/bin/activate
+python -m grpc_bidi_python_demo.chat_room_server
+```
+
+In separate terminals, join the same room with different senders:
+
+```bash
+cd /Users/miqui/development/grpc-bidi-python-demo
+. .venv/bin/activate
+python -m grpc_bidi_python_demo.chat_room_client --room demo-room --sender alice --linger 5
+```
+
+```bash
+cd /Users/miqui/development/grpc-bidi-python-demo
+. .venv/bin/activate
+python -m grpc_bidi_python_demo.chat_room_client --room demo-room --sender bob --linger 5
+```
+
+Send actual messages from another client:
+
+```bash
+cd /Users/miqui/development/grpc-bidi-python-demo
+. .venv/bin/activate
+python -m grpc_bidi_python_demo.chat_room_client --room demo-room --sender carol --linger 1 "hi-room" "goodbye-room"
+```
+
+You should see join/leave notices and Carol's messages appear in the other clients.
+
+Smoke test:
+
+```bash
+cd /Users/miqui/development/grpc-bidi-python-demo
+. .venv/bin/activate
+PYTHONPATH=src python scripts/chat_room_smoke_test.py
+```
+
 ## Notes
 
 - The generated files are committed locally so the demo is runnable after install.
-- The server uses insecure local transport for simplicity.
-- This is intentionally minimal and focused only on bidirectional streaming.
+- All examples use insecure local transport for simplicity.
+- The chat-room example is intentionally lightweight: one process, in-memory room subscriptions, no auth, no persistence.

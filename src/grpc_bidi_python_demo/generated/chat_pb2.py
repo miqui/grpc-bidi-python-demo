@@ -24,15 +24,23 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n*grpc_bidi_python_demo/generated/chat.proto\x12\x04\x63hat\"=\n\x0b\x43hatMessage\x12\x0e\n\x06sender\x18\x01 \x01(\t\x12\x0c\n\x04text\x18\x02 \x01(\t\x12\x10\n\x08sequence\x18\x03 \x01(\x05\x32\x45\n\x0b\x43hatService\x12\x36\n\nChatStream\x12\x11.chat.ChatMessage\x1a\x11.chat.ChatMessage(\x01\x30\x01\x62\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n*grpc_bidi_python_demo/generated/chat.proto\x12\x04\x63hat\"\x1c\n\x0cHelloRequest\x12\x0c\n\x04name\x18\x01 \x01(\t\"\x1d\n\nHelloReply\x12\x0f\n\x07message\x18\x01 \x01(\t\"=\n\x0b\x43hatMessage\x12\x0e\n\x06sender\x18\x01 \x01(\t\x12\x0c\n\x04text\x18\x02 \x01(\t\x12\x10\n\x08sequence\x18\x03 \x01(\x05\"K\n\x0bRoomMessage\x12\x0c\n\x04room\x18\x01 \x01(\t\x12\x0e\n\x06sender\x18\x02 \x01(\t\x12\x0c\n\x04text\x18\x03 \x01(\t\x12\x10\n\x08sequence\x18\x04 \x01(\x05\x32w\n\x0b\x43hatService\x12\x30\n\x08SayHello\x12\x12.chat.HelloRequest\x1a\x10.chat.HelloReply\x12\x36\n\nChatStream\x12\x11.chat.ChatMessage\x1a\x11.chat.ChatMessage(\x01\x30\x01\x32G\n\x0f\x43hatRoomService\x12\x34\n\x08RoomChat\x12\x11.chat.RoomMessage\x1a\x11.chat.RoomMessage(\x01\x30\x01\x62\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
 _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'grpc_bidi_python_demo.generated.chat_pb2', _globals)
 if not _descriptor._USE_C_DESCRIPTORS:
   DESCRIPTOR._loaded_options = None
-  _globals['_CHATMESSAGE']._serialized_start=52
-  _globals['_CHATMESSAGE']._serialized_end=113
-  _globals['_CHATSERVICE']._serialized_start=115
-  _globals['_CHATSERVICE']._serialized_end=184
+  _globals['_HELLOREQUEST']._serialized_start=52
+  _globals['_HELLOREQUEST']._serialized_end=80
+  _globals['_HELLOREPLY']._serialized_start=82
+  _globals['_HELLOREPLY']._serialized_end=111
+  _globals['_CHATMESSAGE']._serialized_start=113
+  _globals['_CHATMESSAGE']._serialized_end=174
+  _globals['_ROOMMESSAGE']._serialized_start=176
+  _globals['_ROOMMESSAGE']._serialized_end=251
+  _globals['_CHATSERVICE']._serialized_start=253
+  _globals['_CHATSERVICE']._serialized_end=372
+  _globals['_CHATROOMSERVICE']._serialized_start=374
+  _globals['_CHATROOMSERVICE']._serialized_end=445
 # @@protoc_insertion_point(module_scope)
